@@ -19,6 +19,7 @@ services:
       - .env
     volumes:
       - skynet_db:/var/www/html/database
+      - ./database/migrations:/var/www/html/database/migrations:ro
       - skynet_storage:/var/www/html/storage
       - skynet_public:/var/www/html/public
     networks:
