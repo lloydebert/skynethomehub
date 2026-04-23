@@ -3238,9 +3238,11 @@ Create `app/Livewire/Calendar/Index.php`:
 
 namespace App\Livewire\Calendar;
 
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[Layout('layouts.skynet')]
 class Index extends Component
 {
     public bool $formOpen = false;
