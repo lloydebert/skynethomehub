@@ -8,6 +8,7 @@ use App\Livewire\Devices\Register as DeviceRegister;
 use App\Livewire\Grocery\ListComponent as GroceryList;
 use App\Livewire\Rewards\Approvals as RewardsApprovals;
 use App\Livewire\Rewards\Catalog as RewardsCatalog;
+use App\Livewire\Rewards\Fulfillment as RewardsFulfillment;
 use App\Livewire\Setup\Wizard;
 use Illuminate\Support\Facades\Route;
 
@@ -18,7 +19,8 @@ Route::middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])->gr
     Route::get('/chores',            ChoresIndex::class)     ->name('chores.index');
     Route::get('/chores/templates',  ChoresTemplates::class) ->name('chores.templates');
     Route::get('/rewards',           RewardsCatalog::class)  ->name('rewards.index');
-    Route::get('/rewards/approvals', RewardsApprovals::class)->name('rewards.approvals');
+    Route::get('/rewards/approvals',   RewardsApprovals::class)  ->name('rewards.approvals');
+    Route::get('/rewards/fulfillment', RewardsFulfillment::class)->name('rewards.fulfillment');
 });
 
 Route::view('dashboard', 'dashboard')
