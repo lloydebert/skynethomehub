@@ -1049,7 +1049,7 @@ use App\Policies\GroceryItemPolicy;
 use App\Services\SettingsService;
 
 beforeEach(function () {
-    $this->policy = new GroceryItemPolicy();
+    $this->policy = app(GroceryItemPolicy::class);
     $this->settings = app(SettingsService::class);
 });
 
