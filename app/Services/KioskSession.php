@@ -9,6 +9,8 @@ class KioskSession
 {
     private const SESSION_KEY_USER = 'skynet.kiosk.acting_user_id';
     private const SESSION_KEY_TIME = 'skynet.kiosk.acting_set_at';
+    private const SESSION_KEY_PIN_USER = 'skynet.kiosk.pin_verified_user_id';
+    private const SESSION_KEY_PIN_TIME = 'skynet.kiosk.pin_verified_at';
 
     public function __construct(private SettingsService $settings) {}
 
@@ -50,7 +52,29 @@ class KioskSession
 
     public function clear(): void
     {
-        session()->forget([self::SESSION_KEY_USER, self::SESSION_KEY_TIME]);
+        session()->forget([
+            self::SESSION_KEY_USER, self::SESSION_KEY_TIME,
+            self::SESSION_KEY_PIN_USER, self::SESSION_KEY_PIN_TIME,
+        ]);
+    }
+
+    public function markPinVerified(int $userId): void
+    {
+        session()->put(self::SESSION_KEY_PIN_USER, $userId);
+        session()->put(self::SESSION_KEY_PIN_TIME, now()->timestamp);
+    }
+
+    public function hasRecentPinVerification(int $userId): bool
+    {
+        $vUser = session()->get(self::SESSION_KEY_PIN_USER);
+        $vAt = session()->get(self::SESSION_KEY_PIN_TIME);
+
+        if ($vUser !== $userId || $vAt === null) {
+            return false;
+        }
+
+        $window = (int) config('skynet.kiosk.pin_reverify_seconds', 30);
+        return (now()->timestamp - (int) $vAt) <= $window;
     }
 
     private function isExpired(int $setAtTs): bool
