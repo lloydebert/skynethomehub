@@ -10,8 +10,10 @@ use App\Models\RewardRedemption;
 use App\Services\KioskPinGate;
 use App\Services\PointsLedger;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.skynet')]
 class Catalog extends Component
 {
     public array $form = [
