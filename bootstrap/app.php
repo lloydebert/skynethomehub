@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'skynet.setup'  => \App\Http\Middleware\RequireSetup::class,
             'skynet.acting' => \App\Http\Middleware\TrackActingUser::class,
         ]);
+    })
+    ->withSchedule(function (Schedule $schedule) {
+        $schedule->command('grocery:cleanup')->dailyAt('03:00');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
