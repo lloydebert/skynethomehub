@@ -1,0 +1,46 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\DeviceKind;
+use App\Models\Device;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class DeviceFactory extends Factory
+{
+    protected $model = Device::class;
+
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->words(2, true) . ' Device',
+            'kind' => DeviceKind::Personal->value,
+            'owner_user_id' => User::factory()->adult(),
+            'registered_by_user_id' => User::factory()->adult(),
+            'last_seen_at' => null,
+        ];
+    }
+
+    public function kiosk(): static
+    {
+        return $this->state(fn () => [
+            'kind' => DeviceKind::Kiosk->value,
+            'owner_user_id' => null,
+        ]);
+    }
+
+    public function personal(): static
+    {
+        return $this->state(fn () => [
+            'kind' => DeviceKind::Personal->value,
+        ]);
+    }
+
+    public function tabletPersonal(): static
+    {
+        return $this->state(fn () => [
+            'kind' => DeviceKind::TabletPersonal->value,
+        ]);
+    }
+}
