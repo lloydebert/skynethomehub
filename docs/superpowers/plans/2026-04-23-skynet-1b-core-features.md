@@ -2472,9 +2472,9 @@ class EventForm extends Component
     public string $title = '';
     public string $description = '';
     public string $startDate = '';
-    public string $startTime = '09:00';
+    public string $startTime = '';
     public string $endDate = '';
-    public string $endTime = '10:00';
+    public string $endTime = '';
     public bool $allDay = false;
     public string $location = '';
     public ?int $categoryId = null;
@@ -2499,8 +2499,9 @@ class EventForm extends Component
             $this->categoryId = $event->category_id;
             $this->attendees = $event->attendees->pluck('id')->all();
         } else {
+            // Only seed startDate; leave end* and startTime empty so computeStartEnd()
+            // can apply the sensible "all-day = same day" and "timed = start+1h" defaults.
             $this->startDate = now()->toDateString();
-            $this->endDate = now()->toDateString();
         }
     }
 
