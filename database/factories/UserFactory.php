@@ -2,43 +2,57 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
- */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'name' => fake()->firstName(),
+            'role' => UserRole::Adult->value,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => 'password',
+            'pin' => null,
+            'avatar_color' => '#' . Str::padLeft(dechex(random_int(0, 0xFFFFFF)), 6, '0'),
+            'avatar_emoji' => fake()->randomElement(['🐶', '🐱', '🦊', '🐻', '🐼', '🦄']),
+            'birthday' => null,
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function adult(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn () => [
+            'role' => UserRole::Adult->value,
+        ]);
+    }
+
+    public function kid(?string $pin = null): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Kid->value,
+            'email' => null,
             'email_verified_at' => null,
+            'password' => null,
+            'pin' => $pin,
+        ]);
+    }
+
+    public function system(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::System->value,
+            'email' => null,
+            'email_verified_at' => null,
+            'password' => null,
+            'pin' => null,
         ]);
     }
 }
