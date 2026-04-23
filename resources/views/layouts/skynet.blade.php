@@ -8,7 +8,8 @@
     @livewireStyles
 </head>
 <body class="h-full bg-gray-50 text-gray-900 antialiased">
-    {{ $slot }}
+    <x-skynet-nav />
+    <main>{{ $slot }}</main>
     @livewireScripts
 </body>
 </html>
