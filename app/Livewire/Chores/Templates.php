@@ -6,8 +6,10 @@ use App\Enums\UserRole;
 use App\Models\ChoreTemplate;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.skynet')]
 class Templates extends Component
 {
     public array $form = [
