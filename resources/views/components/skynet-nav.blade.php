@@ -1,6 +1,6 @@
 @php
     $actor = request()->attributes->get('acting_user') ?? auth()->user();
-    $isAdult = auth()->check() && auth()->user()->role->value === 'adult';
+    $isAdult = $actor && $actor->role->value === 'adult';
 @endphp
 
 <nav class="border-b border-gray-200 bg-white">

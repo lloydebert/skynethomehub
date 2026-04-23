@@ -1,16 +1,17 @@
 <div class="mx-auto max-w-3xl p-4">
     <h1 class="mb-4 text-2xl font-semibold">Chores</h1>
 
-    @auth
-        @if(auth()->user()->role->value === 'adult')
-            <details class="mb-6">
-                <summary class="cursor-pointer text-sm text-blue-600">+ Add a one-off chore</summary>
-                <div class="mt-2">
-                    <livewire:chores.ad-hoc-form />
-                </div>
-            </details>
-        @endif
-    @endauth
+    @php
+        $actor = request()->attributes->get('acting_user') ?? auth()->user();
+    @endphp
+    @if($actor && $actor->role->value === 'adult')
+        <details class="mb-6">
+            <summary class="cursor-pointer text-sm text-blue-600">+ Add a one-off chore</summary>
+            <div class="mt-2">
+                <livewire:chores.ad-hoc-form />
+            </div>
+        </details>
+    @endif
 
     @if($overdue->isNotEmpty())
         <section class="mb-6">
