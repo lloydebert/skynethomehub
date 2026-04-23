@@ -46,7 +46,22 @@
                         </div>
                     @endif
                 @endauth
+                @if(! auth()->user() || auth()->user()->role->value !== 'adult')
+                    @php
+                        $actor = request()->attributes->get('acting_user') ?? auth()->user();
+                        $available = $actor ? app(\App\Services\PointsLedger::class)->available($actor) : 0;
+                    @endphp
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-500">Balance: {{ $available }}</span>
+                        <button
+                            wire:click="request({{ $r->id }})"
+                            class="rounded bg-purple-600 px-3 py-1 text-white disabled:opacity-50"
+                            @disabled(! $r->active || $available < $r->cost_points)
+                        >Request</button>
+                    </div>
+                @endif
             </div>
+            @error('request') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
         @empty
             <p class="py-4 text-sm text-gray-500">No rewards yet.</p>
         @endforelse

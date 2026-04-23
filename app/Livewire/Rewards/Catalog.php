@@ -2,7 +2,13 @@
 
 namespace App\Livewire\Rewards;
 
+use App\Enums\RedemptionStatus;
+use App\Events\RewardRequested;
+use App\Exceptions\PinRequiredException;
 use App\Models\Reward;
+use App\Models\RewardRedemption;
+use App\Services\KioskPinGate;
+use App\Services\PointsLedger;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
@@ -53,6 +59,47 @@ class Catalog extends Component
 
         $this->resetForm();
         $this->dispatch('rewards:catalog-changed');
+    }
+
+    public function request(int $rewardId): void
+    {
+        $actor = request()->attributes->get('acting_user') ?? auth()->user();
+        abort_unless($actor !== null, 403);
+
+        $reward = Reward::findOrFail($rewardId);
+        abort_unless(
+            Gate::forUser($actor)->allows('request-reward', [$reward, $actor]),
+            403
+        );
+
+        try {
+            app(KioskPinGate::class)->ensure('reward.request');
+        } catch (PinRequiredException) {
+            $this->dispatch('kiosk:pin-required', action: 'reward.request', redirect: null);
+            return;
+        }
+
+        if (! $reward->active) {
+            $this->addError('request', 'This reward is not available.');
+            return;
+        }
+
+        $ledger = app(PointsLedger::class);
+        if ($ledger->available($actor) < $reward->cost_points) {
+            $this->addError('request', 'Not enough points available to request this reward.');
+            return;
+        }
+
+        $redemption = RewardRedemption::create([
+            'user_id' => $actor->id,
+            'reward_id' => $reward->id,
+            'status' => RedemptionStatus::Requested->value,
+            'requested_at' => now(),
+        ]);
+
+        RewardRequested::dispatch($redemption->id, $actor->id, $reward->id);
+
+        $this->dispatch('rewards:request-submitted');
     }
 
     public function deactivate(int $rewardId): void
