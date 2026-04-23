@@ -27,5 +27,9 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\Event::class,
             \App\Policies\EventPolicy::class,
         );
+
+        \Illuminate\Support\Facades\Gate::define('adjust-points', function (\App\Models\User $actor, \App\Models\User $target) {
+            return (new \App\Policies\LedgerPolicy())->adjust($actor, $target);
+        });
     }
 }
