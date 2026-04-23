@@ -2000,7 +2000,11 @@ class Event extends Model
 
     public function attendees(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'event_attendees')->withTimestamps(false);
+        // No ->withTimestamps() call — Laravel's default for belongsToMany is
+        // to NOT manage pivot timestamps, which matches our minimal
+        // (event_id, user_id) composite-PK pivot. Don't add ->withTimestamps(false);
+        // that form gets interpreted as "enable with column name 'false'".
+        return $this->belongsToMany(User::class, 'event_attendees');
     }
 
     public function spansMultipleDays(): bool
