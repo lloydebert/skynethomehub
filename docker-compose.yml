@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: skynet-app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_FOREIGN_KEYS: "true"
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      LOG_CHANNEL: stderr
+    env_file:
+      - .env
+    volumes:
+      - skynet_db:/var/www/html/database
+      - skynet_storage:/var/www/html/storage
+    networks:
+      - skynet
+      - swag
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: skynet-web
+    restart: unless-stopped
+    depends_on:
+      - app
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - skynet_storage:/var/www/html/storage:ro
+    networks:
+      - skynet
+      - swag
+
+volumes:
+  skynet_db:
+  skynet_storage:
+
+networks:
+  skynet:
+    driver: bridge
+  swag:
+    external: true
