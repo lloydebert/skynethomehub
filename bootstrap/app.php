@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function (Schedule $schedule) {
         $schedule->command('grocery:cleanup')->dailyAt('03:00');
+        $schedule->command('chores:generate')
+            ->dailyAt('00:05')
+            ->timezone(config('app.timezone'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
