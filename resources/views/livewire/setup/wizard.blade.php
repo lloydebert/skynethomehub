@@ -3,7 +3,7 @@
     <p class="text-gray-600 mb-8">Let's set up your household. Step {{ $step }} of 5.</p>
 
     @if ($step === 1)
-        <section class="space-y-4">
+        <section wire:key="wizard-step-1" class="space-y-4">
             <h2 class="text-xl font-semibold">First adult</h2>
 
             <label class="block">
@@ -36,12 +36,12 @@
             </div>
         </section>
     @elseif ($step === 2)
-        <section class="space-y-4">
+        <section wire:key="wizard-step-2" class="space-y-4">
             <h2 class="text-xl font-semibold">Other adults (optional)</h2>
             <p class="text-sm text-gray-600">You can invite more adults later from settings.</p>
         </section>
     @elseif ($step === 3)
-        <section class="space-y-4">
+        <section wire:key="wizard-step-3" class="space-y-4">
             <h2 class="text-xl font-semibold">Kids</h2>
             @foreach ($kids as $i => $kid)
                 <div class="border rounded p-3 space-y-2">
@@ -70,20 +70,20 @@
             <button type="button" wire:click="addKid" class="text-sm text-blue-600">+ Add another kid</button>
         </section>
     @elseif ($step === 4)
-        <section class="space-y-4">
+        <section wire:key="wizard-step-4" class="space-y-4">
             <h2 class="text-xl font-semibold">Timezone</h2>
             <label class="block">
                 <span class="text-sm">IANA timezone (e.g. America/Chicago)</span>
-                <input type="text" wire:model="timezone" class="mt-1 block w-full rounded border-gray-300">
+                <input type="text" wire:model="timezone" wire:key="wizard-input-timezone" class="mt-1 block w-full rounded border-gray-300">
                 @error('timezone') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </label>
         </section>
     @elseif ($step === 5)
-        <section class="space-y-4">
+        <section wire:key="wizard-step-5" class="space-y-4">
             <h2 class="text-xl font-semibold">Register this device</h2>
             <label class="block">
                 <span class="text-sm">Device name (e.g. "Kitchen Wall" or "Alex's phone")</span>
-                <input type="text" wire:model="firstDevice.name" class="mt-1 block w-full rounded border-gray-300">
+                <input type="text" wire:model="firstDevice.name" wire:key="wizard-input-device-name" class="mt-1 block w-full rounded border-gray-300">
                 @error('firstDevice.name') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </label>
             <label class="block">

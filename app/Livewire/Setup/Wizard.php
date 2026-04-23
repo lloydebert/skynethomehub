@@ -83,10 +83,22 @@ class Wizard extends Component
 
     public function finish(SettingsService $settings, LayoutPresetService $presets): void
     {
-        $this->validateStep1();
-        $this->validateKids();
-        $this->validateTimezone();
-        $this->validateFirstDevice();
+        // Rewind to the first failing step on validation failure so the error becomes visible.
+        $stepValidators = [
+            1 => fn () => $this->validateStep1(),
+            3 => fn () => $this->validateKids(),
+            4 => fn () => $this->validateTimezone(),
+            5 => fn () => $this->validateFirstDevice(),
+        ];
+
+        foreach ($stepValidators as $stepNumber => $validator) {
+            try {
+                $validator();
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                $this->step = $stepNumber;
+                throw $e;
+            }
+        }
 
         $adult = DB::transaction(function () use ($settings) {
             $adult = User::create([
