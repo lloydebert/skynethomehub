@@ -1450,9 +1450,11 @@ use App\Events\GroceryItemCompleted;
 use App\Events\GroceryItemReopened;
 use App\Models\GroceryItem;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[Layout('layouts.skynet')]
 class ListComponent extends Component
 {
     public bool $showHistorical = false; // toggles the 24h–30d window
@@ -1717,28 +1719,34 @@ If a `personal()` state exists that takes an owner User, skip the next step. Oth
 Modify `database/factories/DeviceFactory.php`. Inside the class, add:
 
 ```php
-public function personal(\App\Models\User $owner): static
+public function personal(?\App\Models\User $owner = null): static
 {
-    return $this->state(fn () => [
-        'name' => "{$owner->name}'s phone",
-        'kind' => \App\Enums\DeviceKind::Personal->value,
-        'owner_user_id' => $owner->id,
-        'registered_by_user_id' => $owner->id,
-    ]);
+    return $this->state(function () use ($owner) {
+        $owner ??= \App\Models\User::factory()->adult()->create();
+        return [
+            'name' => "{$owner->name}'s phone",
+            'kind' => \App\Enums\DeviceKind::Personal->value,
+            'owner_user_id' => $owner->id,
+            'registered_by_user_id' => $owner->id,
+        ];
+    });
 }
 
-public function kiosk(\App\Models\User $registeredBy): static
+public function kiosk(?\App\Models\User $registeredBy = null): static
 {
-    return $this->state(fn () => [
-        'name' => 'Kitchen Wall',
-        'kind' => \App\Enums\DeviceKind::Kiosk->value,
-        'owner_user_id' => null,
-        'registered_by_user_id' => $registeredBy->id,
-    ]);
+    return $this->state(function () use ($registeredBy) {
+        $registeredBy ??= \App\Models\User::factory()->adult()->create();
+        return [
+            'name' => 'Kitchen Wall',
+            'kind' => \App\Enums\DeviceKind::Kiosk->value,
+            'owner_user_id' => null,
+            'registered_by_user_id' => $registeredBy->id,
+        ];
+    });
 }
 ```
 
-These states are reused by many tests across Phases 1–4.
+Optional user args + eager fallback resolution in both branches. Keeps 1A's no-arg call sites working while supporting the owner-explicit form used throughout Plan 1B. These states are reused by many tests across Phases 1–4.
 
 - [ ] **Step 4: Run the test to confirm it fails with "route not defined"**
 
