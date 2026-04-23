@@ -23,5 +23,9 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\GroceryItem::class,
             \App\Policies\GroceryItemPolicy::class,
         );
+        \Illuminate\Support\Facades\Gate::policy(
+            \App\Models\Event::class,
+            \App\Policies\EventPolicy::class,
+        );
     }
 }
