@@ -6,6 +6,8 @@ use App\Livewire\Chores\Templates as ChoresTemplates;
 use App\Livewire\Dashboard\Placeholder as DashboardPlaceholder;
 use App\Livewire\Devices\Register as DeviceRegister;
 use App\Livewire\Grocery\ListComponent as GroceryList;
+use App\Livewire\Rewards\Approvals as RewardsApprovals;
+use App\Livewire\Rewards\Catalog as RewardsCatalog;
 use App\Livewire\Setup\Wizard;
 use Illuminate\Support\Facades\Route;
 
@@ -13,8 +15,10 @@ Route::middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])->gr
     Route::get('/',                 DashboardPlaceholder::class)->name('home');
     Route::get('/grocery',          GroceryList::class)         ->name('grocery.index');
     Route::get('/calendar',         CalendarIndex::class)       ->name('calendar.index');
-    Route::get('/chores',           ChoresIndex::class)         ->name('chores.index');
-    Route::get('/chores/templates', ChoresTemplates::class)     ->name('chores.templates');
+    Route::get('/chores',            ChoresIndex::class)     ->name('chores.index');
+    Route::get('/chores/templates',  ChoresTemplates::class) ->name('chores.templates');
+    Route::get('/rewards',           RewardsCatalog::class)  ->name('rewards.index');
+    Route::get('/rewards/approvals', RewardsApprovals::class)->name('rewards.approvals');
 });
 
 Route::view('dashboard', 'dashboard')
