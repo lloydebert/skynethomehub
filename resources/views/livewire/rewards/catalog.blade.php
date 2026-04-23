@@ -11,16 +11,16 @@
             <div class="grid grid-cols-2 gap-3">
                 <label class="block col-span-2">
                     <span class="text-sm">Title</span>
-                    <input wire:model="form.title" class="mt-1 w-full rounded border-gray-300" />
+                    <input dusk="reward-title" wire:model="form.title" class="mt-1 w-full rounded border-gray-300" />
                     @error('form.title') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
                 </label>
                 <label class="block col-span-2">
                     <span class="text-sm">Description</span>
-                    <textarea wire:model="form.description" rows="2" class="mt-1 w-full rounded border-gray-300"></textarea>
+                    <textarea dusk="reward-description" wire:model="form.description" rows="2" class="mt-1 w-full rounded border-gray-300"></textarea>
                 </label>
                 <label class="block">
                     <span class="text-sm">Cost (points)</span>
-                    <input type="number" wire:model="form.cost_points" class="mt-1 w-full rounded border-gray-300" />
+                    <input dusk="reward-cost" type="number" wire:model="form.cost_points" class="mt-1 w-full rounded border-gray-300" />
                 </label>
             </div>
             <div class="mt-3 flex gap-2">
