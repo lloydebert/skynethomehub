@@ -6,9 +6,11 @@ use App\Events\GroceryItemCompleted;
 use App\Events\GroceryItemReopened;
 use App\Models\GroceryItem;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[Layout('layouts.skynet')]
 class ListComponent extends Component
 {
     public bool $showHistorical = false; // toggles the 24h–30d window

@@ -2,12 +2,14 @@
 
 use App\Livewire\Dashboard\Placeholder as DashboardPlaceholder;
 use App\Livewire\Devices\Register as DeviceRegister;
+use App\Livewire\Grocery\ListComponent as GroceryList;
 use App\Livewire\Setup\Wizard;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', DashboardPlaceholder::class)
-    ->middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])
-    ->name('home');
+Route::middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])->group(function () {
+    Route::get('/',         DashboardPlaceholder::class)->name('home');
+    Route::get('/grocery',  GroceryList::class)          ->name('grocery.index');
+});
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

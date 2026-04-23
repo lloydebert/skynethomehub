@@ -22,18 +22,24 @@ class DeviceFactory extends Factory
         ];
     }
 
-    public function kiosk(): static
+    public function kiosk(?User $registeredBy = null): static
     {
         return $this->state(fn () => [
+            'name' => 'Kitchen Wall',
             'kind' => DeviceKind::Kiosk->value,
             'owner_user_id' => null,
+            'registered_by_user_id' => $registeredBy?->id ?? User::factory()->adult(),
         ]);
     }
 
-    public function personal(): static
+    public function personal(?User $owner = null): static
     {
+        $owner = $owner ?? User::factory()->adult()->create();
         return $this->state(fn () => [
+            'name' => "{$owner->name}'s phone",
             'kind' => DeviceKind::Personal->value,
+            'owner_user_id' => $owner->id,
+            'registered_by_user_id' => $owner->id,
         ]);
     }
 
