@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Calendar\Index as CalendarIndex;
 use App\Livewire\Dashboard\Placeholder as DashboardPlaceholder;
 use App\Livewire\Devices\Register as DeviceRegister;
 use App\Livewire\Grocery\ListComponent as GroceryList;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])->group(function () {
     Route::get('/',         DashboardPlaceholder::class)->name('home');
     Route::get('/grocery',  GroceryList::class)          ->name('grocery.index');
+    Route::get('/calendar', CalendarIndex::class)        ->name('calendar.index');
 });
 
 Route::view('dashboard', 'dashboard')
