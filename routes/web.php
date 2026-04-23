@@ -1,10 +1,13 @@
 <?php
 
+use App\Livewire\Dashboard\Placeholder as DashboardPlaceholder;
 use App\Livewire\Devices\Register as DeviceRegister;
 use App\Livewire\Setup\Wizard;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::get('/', DashboardPlaceholder::class)
+    ->middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])
+    ->name('home');
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

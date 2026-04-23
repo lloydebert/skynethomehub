@@ -1,5 +1,5 @@
 <div class="flex items-center gap-3 p-3 bg-gray-900 text-white rounded">
-    <span class="text-xs opacity-60 mr-2 uppercase tracking-wider">Who's using this?</span>
+    <span class="text-xs opacity-60 mr-2 uppercase tracking-wider">{{ "Who's using this?" }}</span>
 
     @foreach ($users as $user)
         <button
