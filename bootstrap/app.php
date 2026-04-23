@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'skynet.device' => \App\Http\Middleware\EnsureDeviceRegistered::class,
             'skynet.setup'  => \App\Http\Middleware\RequireSetup::class,
+            'skynet.acting' => \App\Http\Middleware\TrackActingUser::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
