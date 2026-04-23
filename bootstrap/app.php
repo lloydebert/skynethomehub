@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'skynet.device' => \App\Http\Middleware\EnsureDeviceRegistered::class,
+            'skynet.setup'  => \App\Http\Middleware\RequireSetup::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
