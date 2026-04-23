@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Illuminate\Support\Facades\Gate::policy(
+            \App\Models\GroceryItem::class,
+            \App\Policies\GroceryItemPolicy::class,
+        );
     }
 }
