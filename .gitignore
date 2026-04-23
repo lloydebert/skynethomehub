@@ -8,7 +8,9 @@
 /vendor
 .env
 .env.backup
+.env.dusk.local
 .env.production
+/database/database.dusk.sqlite
 /docker-compose.override.yml
 .phpactor.json
 .phpunit.result.cache

@@ -1,5 +1,10 @@
 <?php
 
+// Browser tests share the Dusk DB with the running `artisan serve` process,
+// so we can't use DatabaseMigrations (migrate:fresh mid-test corrupts the file
+// on Windows). Reset the Dusk DB manually before each `php artisan dusk` run.
+pest()->extend(Tests\DuskTestCase::class)->in('Browser');
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
