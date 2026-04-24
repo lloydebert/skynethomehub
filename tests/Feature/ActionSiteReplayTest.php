@@ -28,13 +28,18 @@ beforeEach(function () {
 
     $this->kiosk = Device::factory()->kiosk($this->adult)->create();
 
-    // Set request attributes so KioskPinGate triggers for the kid
-    app('request')->attributes->set('skynet_device', $this->kiosk);
-    app('request')->attributes->set('acting_user', $this->kid);
-
     app(\App\Services\SettingsService::class)->set('kiosk.require_pin_for_sensitive_actions', true);
 
     Cache::forget('pin_failures_user:' . $this->kid->id);
+
+    // Livewire tests rebind 'request' for each HTTP call (kernel.handle rebinds it).
+    // Use rebinding to set kiosk attributes on every fresh request so KioskPinGate fires.
+    $kiosk = $this->kiosk;
+    $kid = $this->kid;
+    app()->rebinding('request', function ($app, $request) use ($kiosk, $kid) {
+        $request->attributes->set('skynet_device', $kiosk);
+        $request->attributes->set('acting_user', $kid);
+    });
 });
 
 it('Catalog::request dispatches kiosk:pin-required and replays on kiosk:pin-cleared', function () {
@@ -51,6 +56,9 @@ it('Catalog::request dispatches kiosk:pin-required and replays on kiosk:pin-clea
             payload: ['rewardId' => $reward->id]);
 
     Event::assertNotDispatched(RewardRequested::class);
+
+    // Simulate successful PIN verification so the replay proceeds past the gate
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'reward.request',
@@ -81,6 +89,8 @@ it('Chores\\Index::uncomplete dispatches pin-required and replays', function () 
 
     Event::assertNotDispatched(ChoreUncompleted::class);
 
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
+
     $c->dispatch('kiosk:pin-cleared',
         action: 'chore.uncomplete',
         payload: ['choreId' => $chore->id]);
@@ -108,6 +118,8 @@ it('EventForm::save (create branch) dispatches pin-required and replays', functi
     );
     expect($pinRequired)->not->toBeNull();
 
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
+
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.create',
         payload: $pinRequired['params']['payload']);
@@ -131,6 +143,8 @@ it('EventForm::save (update branch) dispatches pin-required and replays', functi
 
     Event::assertNotDispatched(EventUpdated::class);
 
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
+
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.update',
         payload: ['eventId' => $existing->id, 'formData' => ['title' => 'New title']]);
@@ -153,6 +167,8 @@ it('EventForm::delete dispatches pin-required and replays', function () {
 
     Event::assertNotDispatched(EventDeleted::class);
 
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
+
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.delete',
         payload: ['eventId' => $existing->id]);
@@ -165,8 +181,13 @@ it('skips the PIN gate entirely when acting-user is an adult', function () {
     app(PointsLedger::class)
         ->credit($this->adult, 5, \App\Enums\LedgerReason::Adjustment, null, 'seed');
 
-    // Override request attributes to act as adult on kiosk
-    app('request')->attributes->set('acting_user', $this->adult);
+    // Re-register rebinding to use adult instead of kid
+    $kiosk = $this->kiosk;
+    $adult = $this->adult;
+    app()->rebinding('request', function ($app, $request) use ($kiosk, $adult) {
+        $request->attributes->set('skynet_device', $kiosk);
+        $request->attributes->set('acting_user', $adult);
+    });
 
     Event::fake([RewardRequested::class]);
 

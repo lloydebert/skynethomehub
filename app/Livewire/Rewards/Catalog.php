@@ -11,6 +11,7 @@ use App\Services\KioskPinGate;
 use App\Services\PointsLedger;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('layouts.skynet')]
@@ -77,7 +78,9 @@ class Catalog extends Component
         try {
             app(KioskPinGate::class)->ensure('reward.request');
         } catch (PinRequiredException) {
-            $this->dispatch('kiosk:pin-required', action: 'reward.request', redirect: null);
+            $this->dispatch('kiosk:pin-required',
+                action: 'reward.request',
+                payload: ['rewardId' => $rewardId]);
             return;
         }
 
@@ -113,6 +116,19 @@ class Catalog extends Component
 
         $reward->update(['active' => false]);
         $this->dispatch('rewards:catalog-changed');
+    }
+
+    #[On('kiosk:pin-cleared')]
+    public function onPinCleared(string $action, array $payload = []): void
+    {
+        if ($action !== 'reward.request') {
+            return;
+        }
+        $rewardId = $payload['rewardId'] ?? null;
+        if (! is_int($rewardId)) {
+            return;
+        }
+        $this->request($rewardId);
     }
 
     public function render()
