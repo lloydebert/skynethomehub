@@ -21,12 +21,11 @@ it('returns a non-empty config for every preset', function () {
     }
 });
 
-it('returns the placeholder widget for every preset in 1A', function () {
+it('kiosk preset includes avatar_strip and grocery_peek', function () {
     $svc = new LayoutPresetService();
-    foreach ([DashboardPreset::KioskDefault, DashboardPreset::PersonalDefault, DashboardPreset::TabletDefault] as $p) {
-        $widgets = collect($svc->configFor($p))->pluck('widget');
-        expect($widgets)->toContain('placeholder');
-    }
+    $widgets = collect($svc->configFor(DashboardPreset::KioskDefault))->pluck('widget');
+    expect($widgets)->toContain('avatar_strip');
+    expect($widgets)->toContain('grocery_peek');
 });
 
 it('maps device kind to preset correctly', function () {

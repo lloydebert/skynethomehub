@@ -26,6 +26,62 @@ services:
       - skynet
       - swag
 
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: skynet-queue
+    restart: unless-stopped
+    command: php artisan queue:work --tries=3 --timeout=60 --sleep=3
+    depends_on:
+      - app
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_FOREIGN_KEYS: "true"
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      BROADCAST_CONNECTION: reverb
+      LOG_CHANNEL: stderr
+    env_file:
+      - .env
+    volumes:
+      - skynet_db:/var/www/html/database
+      - ./database/migrations:/var/www/html/database/migrations:ro
+      - skynet_storage:/var/www/html/storage
+    networks:
+      - skynet
+
+  reverb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: skynet-reverb
+    restart: unless-stopped
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    depends_on:
+      - app
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_FOREIGN_KEYS: "true"
+      BROADCAST_CONNECTION: reverb
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: 8080
+      LOG_CHANNEL: stderr
+    env_file:
+      - .env
+    volumes:
+      - skynet_db:/var/www/html/database
+    networks:
+      - skynet
+      - swag
+
   web:
     image: nginx:1.27-alpine
     container_name: skynet-web

@@ -10,6 +10,8 @@
 <body class="h-full bg-gray-50 text-gray-900 antialiased">
     <x-skynet-nav />
     <main>{{ $slot }}</main>
+    <livewire:kiosk.pin-gate-modal />
+    <livewire:toasts />
     @livewireScripts
 </body>
 </html>

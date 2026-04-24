@@ -3,6 +3,7 @@
 namespace App\Livewire\Kiosk;
 
 use App\Models\User;
+use App\Services\KioskSession;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
@@ -35,6 +36,7 @@ class PinPrompt extends Component
         }
 
         $this->resetFailures();
+        app(KioskSession::class)->markPinVerified($user->id);
         $this->dispatch('pin.verified', userId: $user->id);
         $this->pin = '';
     }

@@ -53,6 +53,7 @@
                         <span class="text-sm text-gray-500">Balance: {{ $available }}</span>
                         <button
                             wire:click="request({{ $r->id }})"
+                            dusk="request-reward-{{ $r->id }}"
                             class="rounded bg-purple-600 px-3 py-1 text-white disabled:opacity-50"
                             @disabled(! $r->active || $available < $r->cost_points)
                         >Request</button>

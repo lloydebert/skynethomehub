@@ -3,7 +3,7 @@
 use App\Livewire\Calendar\Index as CalendarIndex;
 use App\Livewire\Chores\Index as ChoresIndex;
 use App\Livewire\Chores\Templates as ChoresTemplates;
-use App\Livewire\Dashboard\Placeholder as DashboardPlaceholder;
+use App\Livewire\Dashboard\Index as DashboardIndex;
 use App\Livewire\Devices\Register as DeviceRegister;
 use App\Livewire\Grocery\ListComponent as GroceryList;
 use App\Livewire\Rewards\Approvals as RewardsApprovals;
@@ -13,7 +13,7 @@ use App\Livewire\Setup\Wizard;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'skynet.setup', 'skynet.device', 'skynet.acting'])->group(function () {
-    Route::get('/',                 DashboardPlaceholder::class)->name('home');
+    Route::get('/',                 DashboardIndex::class)->name('home');
     Route::get('/grocery',          GroceryList::class)         ->name('grocery.index');
     Route::get('/calendar',         CalendarIndex::class)       ->name('calendar.index');
     Route::get('/chores',            ChoresIndex::class)     ->name('chores.index');

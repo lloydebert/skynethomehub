@@ -53,6 +53,7 @@ class QuickAdd extends Component
             $this->input = '';
             $this->dupMessage = 'Already on the list.';
             $this->dropdownOpen = false;
+            $this->dispatch('toast', type: 'warn', message: 'Already on the list.');
             return;
         }
 

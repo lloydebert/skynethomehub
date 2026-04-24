@@ -6,12 +6,15 @@ use App\Enums\UserRole;
 use App\Events\EventCreated;
 use App\Events\EventDeleted;
 use App\Events\EventUpdated;
+use App\Exceptions\PinRequiredException;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\User;
+use App\Services\KioskPinGate;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class EventForm extends Component
@@ -61,6 +64,20 @@ class EventForm extends Component
         $ability = $this->eventId ? 'update' : 'create';
         $target = $this->eventId ? Event::findOrFail($this->eventId) : Event::class;
         abort_unless(Gate::forUser($actor)->allows($ability, $target), 403);
+
+        $action = $this->eventId ? 'event.update' : 'event.create';
+        try {
+            app(KioskPinGate::class)->ensure($action);
+        } catch (PinRequiredException) {
+            $payload = [
+                'formData' => $this->snapshotFormData(),
+            ];
+            if ($this->eventId) {
+                $payload['eventId'] = $this->eventId;
+            }
+            $this->dispatch('kiosk:pin-required', action: $action, payload: $payload);
+            return;
+        }
 
         $this->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -120,6 +137,15 @@ class EventForm extends Component
         $event = Event::findOrFail($this->eventId);
         abort_unless(Gate::forUser($actor)->allows('delete', $event), 403);
 
+        try {
+            app(KioskPinGate::class)->ensure('event.delete');
+        } catch (PinRequiredException) {
+            $this->dispatch('kiosk:pin-required',
+                action: 'event.delete',
+                payload: ['eventId' => $event->id]);
+            return;
+        }
+
         $eventId = $event->id;
         $event->delete(); // cascades event_attendees
         EventDeleted::dispatch($eventId);
@@ -149,6 +175,72 @@ class EventForm extends Component
     private function actor(): ?User
     {
         return request()->attributes->get('acting_user') ?? auth()->user();
+    }
+
+    private function snapshotFormData(): array
+    {
+        return [
+            'title' => $this->title,
+            'description' => $this->description,
+            'startDate' => $this->startDate,
+            'startTime' => $this->startTime,
+            'endDate' => $this->endDate,
+            'endTime' => $this->endTime,
+            'allDay' => $this->allDay,
+            'location' => $this->location,
+            'categoryId' => $this->categoryId,
+            'attendees' => $this->attendees,
+        ];
+    }
+
+    private function hydrateFromPayload(array $formData): void
+    {
+        $this->title = $formData['title'] ?? $this->title;
+        $this->description = $formData['description'] ?? $this->description;
+        $this->startDate = $formData['startDate'] ?? $this->startDate;
+        $this->startTime = $formData['startTime'] ?? $this->startTime;
+        $this->endDate = $formData['endDate'] ?? $this->endDate;
+        $this->endTime = $formData['endTime'] ?? $this->endTime;
+        $this->allDay = (bool) ($formData['allDay'] ?? $this->allDay);
+        $this->location = $formData['location'] ?? $this->location;
+        $this->categoryId = $formData['categoryId'] ?? $this->categoryId;
+        $this->attendees = $formData['attendees'] ?? $this->attendees;
+    }
+
+    #[On('kiosk:pin-cleared')]
+    public function onPinCleared(string $action, array $payload = [], ?int $userId = null): void
+    {
+        if (! in_array($action, ['event.create', 'event.update', 'event.delete'], true)) {
+            return;
+        }
+
+        $actor = request()->attributes->get('acting_user') ?? auth()->user();
+        if ($userId === null || $actor === null || $actor->id !== $userId) {
+            return;
+        }
+
+        if ($action === 'event.delete') {
+            $eventId = $payload['eventId'] ?? null;
+            if (! is_int($eventId)) {
+                return;
+            }
+            $this->eventId = $eventId;
+            $this->delete();
+            return;
+        }
+
+        if ($action === 'event.update') {
+            $eventId = $payload['eventId'] ?? null;
+            if (is_int($eventId)) {
+                $this->eventId = $eventId;
+            }
+        }
+
+        if (isset($payload['formData']) && is_array($payload['formData'])) {
+            $this->hydrateFromPayload($payload['formData']);
+        }
+
+        $this->save();
     }
 
     public function render()

@@ -15,8 +15,10 @@ class LayoutPresetService
     {
         return match ($preset) {
             DashboardPreset::KioskDefault => [
-                ['widget' => 'placeholder', 'label' => 'Kitchen Kiosk'],
                 ['widget' => 'avatar_strip'],
+                ['widget' => 'grocery_peek', 'size' => 'small', 'limit' => 8],
+                ['widget' => 'today_events', 'size' => 'large'],
+                ['widget' => 'family_chores', 'size' => 'medium'],
             ],
             DashboardPreset::PersonalDefault => [
                 ['widget' => 'placeholder', 'label' => 'Personal'],

@@ -27,6 +27,7 @@ class Fulfillment extends Component
         $r->update(['status' => RedemptionStatus::Fulfilled->value]);
 
         RewardFulfilled::dispatch($r->id, $r->user_id, $actor->id);
+        $this->dispatch('toast', type: 'success', message: 'Marked as fulfilled.');
     }
 
     public function render()

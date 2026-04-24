@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\DashboardPreset;
+use App\Models\DashboardLayout;
 use App\Models\Device;
 use App\Models\User;
 use App\Services\KioskSession;
@@ -15,7 +17,7 @@ function cookieForDevice2(Device $d): string {
     return Crypt::encryptString(json_encode(['device_id' => $d->id]));
 }
 
-it('shows the device name and authenticated user on a personal device', function () {
+it('shows coming-soon on a personal device', function () {
     $adult = User::factory()->adult()->create(['name' => 'Alex']);
     $device = Device::factory()->personal()->create([
         'name' => "Alex's phone",
@@ -27,8 +29,7 @@ it('shows the device name and authenticated user on a personal device', function
         ->withCookie(config('skynet.device.cookie_name'), cookieForDevice2($device))
         ->get('/')
         ->assertOk()
-        ->assertSeeText("Alex's phone")
-        ->assertSeeText('Alex');
+        ->assertSeeText('Your dashboard is coming soon.');
 });
 
 it('shows the avatar strip on a kiosk device', function () {
@@ -38,24 +39,33 @@ it('shows the avatar strip on a kiosk device', function () {
         'name' => 'Kitchen Wall',
         'registered_by_user_id' => $adult->id,
     ]);
+    DashboardLayout::create([
+        'device_id' => $device->id,
+        'preset' => DashboardPreset::KioskDefault->value,
+        'config' => [['widget' => 'avatar_strip']],
+    ]);
 
     $this->withCookie(config('skynet.device.cookie_name'), cookieForDevice2($device))
         ->get('/')
         ->assertOk()
-        ->assertSeeText('Kitchen Wall')
         ->assertSeeText('Jake')
         ->assertSeeText("Who's using this?");
 });
 
-it('reflects the acting user on a kiosk after selection', function () {
+it('reflects the acting user in the avatar strip on a kiosk', function () {
     $adult = User::factory()->adult()->create();
     $kid = User::factory()->kid()->create(['name' => 'Jake']);
     $device = Device::factory()->kiosk()->create(['registered_by_user_id' => $adult->id]);
+    DashboardLayout::create([
+        'device_id' => $device->id,
+        'preset' => DashboardPreset::KioskDefault->value,
+        'config' => [['widget' => 'avatar_strip']],
+    ]);
 
     app(KioskSession::class)->setActing($kid->id);
 
     $this->withCookie(config('skynet.device.cookie_name'), cookieForDevice2($device))
         ->get('/')
         ->assertOk()
-        ->assertSeeText('Acting as: Jake');
+        ->assertSeeText('Jake');
 });

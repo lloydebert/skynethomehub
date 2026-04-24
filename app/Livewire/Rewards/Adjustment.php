@@ -35,6 +35,7 @@ class Adjustment extends Component
 
         $this->reset(['targetUserId', 'delta', 'note']);
         $this->dispatch('adjustment:saved');
+        $this->dispatch('toast', type: 'success', message: 'Points adjusted.');
     }
 
     public function render()
