@@ -16,6 +16,9 @@ class PinGateModal extends Component
     #[On('kiosk:pin-required')]
     public function open(string $action, ?array $payload = null, ?int $userId = null): void
     {
+        if ($this->visible) {
+            return;
+        }
         $this->action = $action;
         $this->payload = $payload ?? [];
         $this->userId = $userId ?? app(KioskSession::class)->actingUser()?->id;
@@ -31,13 +34,17 @@ class PinGateModal extends Component
 
         $action = $this->action;
         $payload = $this->payload;
+        $verifiedUserId = $this->userId;
 
         $this->visible = false;
         $this->action = null;
         $this->payload = [];
         $this->userId = null;
 
-        $this->dispatch('kiosk:pin-cleared', action: $action, payload: $payload);
+        $this->dispatch('kiosk:pin-cleared',
+            action: $action,
+            payload: $payload,
+            userId: $verifiedUserId);
     }
 
     public function cancel(): void

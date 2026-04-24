@@ -26,7 +26,7 @@ it('opens on kiosk:pin-required and captures the triple', function () {
         ->assertSet('userId', $user->id);
 });
 
-it('closes on a matching pin.verified and emits kiosk:pin-cleared', function () {
+it('closes on a matching pin.verified and emits kiosk:pin-cleared carrying the verified userId', function () {
     $user = User::factory()->create();
 
     Livewire::test(PinGateModal::class)
@@ -40,7 +40,24 @@ it('closes on a matching pin.verified and emits kiosk:pin-cleared', function () 
         ->assertSet('payload', [])
         ->assertDispatched('kiosk:pin-cleared',
             action: 'chore.uncomplete',
-            payload: ['choreId' => 42]);
+            payload: ['choreId' => 42],
+            userId: $user->id);
+});
+
+it('ignores a second kiosk:pin-required while already visible', function () {
+    $user = User::factory()->create();
+
+    Livewire::test(PinGateModal::class)
+        ->dispatch('kiosk:pin-required',
+            action: 'reward.request',
+            payload: ['rewardId' => 7],
+            userId: $user->id)
+        ->dispatch('kiosk:pin-required',
+            action: 'chore.uncomplete',
+            payload: ['choreId' => 99],
+            userId: $user->id)
+        ->assertSet('action', 'reward.request')
+        ->assertSet('payload', ['rewardId' => 7]);
 });
 
 it('ignores pin.verified for a non-matching userId', function () {

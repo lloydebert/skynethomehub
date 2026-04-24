@@ -62,7 +62,8 @@ it('Catalog::request dispatches kiosk:pin-required and replays on kiosk:pin-clea
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'reward.request',
-        payload: ['rewardId' => $reward->id]);
+        payload: ['rewardId' => $reward->id],
+        userId: $this->kid->id);
 
     Event::assertDispatched(RewardRequested::class);
 });
@@ -93,7 +94,8 @@ it('Chores\\Index::uncomplete dispatches pin-required and replays', function () 
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'chore.uncomplete',
-        payload: ['choreId' => $chore->id]);
+        payload: ['choreId' => $chore->id],
+        userId: $this->kid->id);
 
     Event::assertDispatched(ChoreUncompleted::class);
 });
@@ -124,7 +126,8 @@ it('EventForm::save (create branch) dispatches pin-required and replays', functi
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.create',
-        payload: $pinRequired['params']['payload']);
+        payload: $pinRequired['params']['payload'],
+        userId: $this->kid->id);
 
     Event::assertDispatched(EventCreated::class);
 });
@@ -149,7 +152,8 @@ it('EventForm::save (update branch) dispatches pin-required and replays', functi
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.update',
-        payload: ['eventId' => $existing->id, 'formData' => ['title' => 'New title']]);
+        payload: ['eventId' => $existing->id, 'formData' => ['title' => 'New title']],
+        userId: $this->kid->id);
 
     Event::assertDispatched(EventUpdated::class);
 });
@@ -173,9 +177,56 @@ it('EventForm::delete dispatches pin-required and replays', function () {
 
     $c->dispatch('kiosk:pin-cleared',
         action: 'event.delete',
-        payload: ['eventId' => $existing->id]);
+        payload: ['eventId' => $existing->id],
+        userId: $this->kid->id);
 
     Event::assertDispatched(EventDeleted::class);
+});
+
+it('drops kiosk:pin-cleared silently when userId does not match the current acting user', function () {
+    $reward = Reward::factory()->create(['cost_points' => 1, 'active' => true]);
+    app(PointsLedger::class)
+        ->credit($this->kid, 5, \App\Enums\LedgerReason::Adjustment, null, 'seed');
+
+    Event::fake([RewardRequested::class]);
+
+    $c = Livewire::test(Catalog::class)
+        ->call('request', $reward->id);
+
+    Event::assertNotDispatched(RewardRequested::class);
+
+    // Simulate that the original kid's PIN cleared in the modal,
+    // but by the time the replay fires a different kid (id + 999) is acting.
+    // The current acting_user is still $this->kid via the rebinding,
+    // so sending a non-matching userId must be dropped.
+    app(\App\Services\KioskSession::class)->markPinVerified($this->kid->id);
+
+    $c->dispatch('kiosk:pin-cleared',
+        action: 'reward.request',
+        payload: ['rewardId' => $reward->id],
+        userId: $this->kid->id + 999);
+
+    Event::assertNotDispatched(RewardRequested::class);
+});
+
+it('PinPrompt::verify stamps the KioskSession reverify window before dispatching pin.verified', function () {
+    $kiosk = $this->kiosk;
+    $kid = $this->kid;
+    // Populate the request attributes and session acting-user the way a
+    // real kiosk request would, so KioskPinGate sees the kid acting on a kiosk.
+    app()->rebinding('request', function ($app, $request) use ($kiosk, $kid) {
+        $request->attributes->set('skynet_device', $kiosk);
+        $request->attributes->set('acting_user', $kid);
+    });
+
+    Livewire::test(\App\Livewire\Kiosk\PinPrompt::class, ['userId' => $this->kid->id])
+        ->set('pin', '1234')
+        ->call('verify')
+        ->assertDispatched('pin.verified', userId: $this->kid->id);
+
+    // The stamp must exist so the subsequent replay's KioskPinGate::ensure() no-ops.
+    expect(app(\App\Services\KioskSession::class)->hasRecentPinVerification($this->kid->id))
+        ->toBeTrue();
 });
 
 it('skips the PIN gate entirely when acting-user is an adult', function () {

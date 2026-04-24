@@ -119,9 +119,13 @@ class Catalog extends Component
     }
 
     #[On('kiosk:pin-cleared')]
-    public function onPinCleared(string $action, array $payload = []): void
+    public function onPinCleared(string $action, array $payload = [], ?int $userId = null): void
     {
         if ($action !== 'reward.request') {
+            return;
+        }
+        $actor = request()->attributes->get('acting_user') ?? auth()->user();
+        if ($userId === null || $actor === null || $actor->id !== $userId) {
             return;
         }
         $rewardId = $payload['rewardId'] ?? null;
