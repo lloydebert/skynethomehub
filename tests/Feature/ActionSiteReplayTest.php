@@ -99,6 +99,8 @@ it('Chores\\Index::uncomplete dispatches pin-required and replays', function () 
 });
 
 it('EventForm::save (create branch) dispatches pin-required and replays', function () {
+    app(\App\Services\SettingsService::class)->set('calendar.kids_can_create_events', true);
+
     Event::fake([EventCreated::class]);
 
     $c = Livewire::test(EventForm::class)
@@ -112,8 +114,8 @@ it('EventForm::save (create branch) dispatches pin-required and replays', functi
 
     Event::assertNotDispatched(EventCreated::class);
 
-    $dispatched = $c->dispatches();
-    $pinRequired = collect($dispatched)->first(
+    // Extract the payload snapshot captured in the pin-required dispatch
+    $pinRequired = collect($c->effects['dispatches'] ?? [])->first(
         fn ($e) => ($e['name'] ?? '') === 'kiosk:pin-required'
     );
     expect($pinRequired)->not->toBeNull();
