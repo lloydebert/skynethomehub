@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Chores;
 
+use App\Exceptions\PinRequiredException;
 use App\Models\Chore;
 use App\Models\User;
 use App\Services\ChoreCompletion;
+use App\Services\KioskPinGate;
 use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -38,6 +40,15 @@ class Index extends Component
         $actor = request()->attributes->get('acting_user') ?? auth()->user();
         abort_unless($actor !== null, 403);
 
+        try {
+            app(KioskPinGate::class)->ensure('chore.uncomplete');
+        } catch (PinRequiredException) {
+            $this->dispatch('kiosk:pin-required',
+                action: 'chore.uncomplete',
+                payload: ['choreId' => $choreId]);
+            return;
+        }
+
         $chore = Chore::findOrFail($choreId);
         try {
             app(ChoreCompletion::class)->uncomplete($chore, $actor);
@@ -46,6 +57,19 @@ class Index extends Component
         }
 
         $this->dispatch('chores:changed');
+    }
+
+    #[On('kiosk:pin-cleared')]
+    public function onPinCleared(string $action, array $payload = []): void
+    {
+        if ($action !== 'chore.uncomplete') {
+            return;
+        }
+        $choreId = $payload['choreId'] ?? null;
+        if (! is_int($choreId)) {
+            return;
+        }
+        $this->uncomplete($choreId);
     }
 
     public function render()
