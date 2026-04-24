@@ -96,6 +96,8 @@ class Approvals extends Component
         $actor = request()->attributes->get('acting_user') ?? auth()->user();
         $r->update(['status' => RedemptionStatus::Fulfilled->value]);
         RewardFulfilled::dispatch($r->id, $r->user_id, $actor->id);
+
+        $this->dispatch('toast', type: 'success', message: 'Marked as fulfilled.');
     }
 
     public function render()
