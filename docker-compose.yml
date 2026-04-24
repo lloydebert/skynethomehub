@@ -55,6 +55,33 @@ services:
     networks:
       - skynet
 
+  reverb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: skynet-reverb
+    restart: unless-stopped
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    depends_on:
+      - app
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_FOREIGN_KEYS: "true"
+      BROADCAST_CONNECTION: reverb
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: 8080
+      LOG_CHANNEL: stderr
+    env_file:
+      - .env
+    volumes:
+      - skynet_db:/var/www/html/database
+    networks:
+      - skynet
+      - swag
+
   web:
     image: nginx:1.27-alpine
     container_name: skynet-web
