@@ -15,9 +15,9 @@
                     <div class="text-xs text-gray-500">requested {{ $r->requested_at->diffForHumans() }}</div>
                 </div>
                 <div class="flex gap-2">
-                    <button wire:click="approveAndFulfill({{ $r->id }})" class="rounded bg-green-600 px-3 py-1 text-white">Approve &amp; fulfill</button>
-                    <button wire:click="approve({{ $r->id }})" class="rounded border border-green-600 px-3 py-1 text-green-700">Approve</button>
-                    <button wire:click="deny({{ $r->id }})" class="rounded border border-red-600 px-3 py-1 text-red-700">Deny</button>
+                    <button wire:click="approveAndFulfill({{ $r->id }})" dusk="approve-fulfill-{{ $r->id }}" class="rounded bg-green-600 px-3 py-1 text-white">Approve &amp; fulfill</button>
+                    <button wire:click="approve({{ $r->id }})" dusk="approve-{{ $r->id }}" class="rounded border border-green-600 px-3 py-1 text-green-700">Approve</button>
+                    <button wire:click="deny({{ $r->id }})" dusk="deny-{{ $r->id }}" class="rounded border border-red-600 px-3 py-1 text-red-700">Deny</button>
                 </div>
             </div>
         </div>
