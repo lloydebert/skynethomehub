@@ -25,5 +25,6 @@ yarn-error.log
 /.vscode
 /.zed
 .superpowers/
+.worktrees/
 .DS_Store
 Thumbs.db
