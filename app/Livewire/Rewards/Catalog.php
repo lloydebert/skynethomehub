@@ -102,6 +102,7 @@ class Catalog extends Component
         RewardRequested::dispatch($redemption->id, $actor->id, $reward->id);
 
         $this->dispatch('rewards:request-submitted');
+        $this->dispatch('toast', type: 'success', message: 'Request sent for approval.');
     }
 
     public function deactivate(int $rewardId): void

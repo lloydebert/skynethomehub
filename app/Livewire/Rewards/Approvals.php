@@ -54,10 +54,12 @@ class Approvals extends Component
             });
         } catch (\RuntimeException $e) {
             $this->addError('approve', 'Balance changed — can no longer afford this. Deny instead.');
+            $this->dispatch('toast', type: 'error', message: 'Balance changed — can no longer afford this.');
             return;
         }
 
         RewardDecided::dispatch($r->id, 'approved', $actor->id);
+        $this->dispatch('toast', type: 'success', message: 'Request approved.');
     }
 
     public function deny(int $redemptionId): void
@@ -79,6 +81,7 @@ class Approvals extends Component
         ]);
 
         RewardDecided::dispatch($r->id, 'denied', $actor->id);
+        $this->dispatch('toast', type: 'info', message: 'Request denied.');
     }
 
     public function approveAndFulfill(int $redemptionId): void
